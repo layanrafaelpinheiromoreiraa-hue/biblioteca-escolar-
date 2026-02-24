@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca Escolar</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+body{background:#f4f8ff;color:#333}
+header{background:#0d6efd;color:white;padding:20px;text-align:center}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:white;padding:20px;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1);margin-bottom:20px}
+button{padding:10px 15px;border:none;border-radius:5px;background:#0d6efd;color:white;cursor:pointer}
+button:hover{background:#084298}
+input,select{padding:8px;width:100%;margin-bottom:10px;border:1px solid #ccc;border-radius:5px}
+.hidden{display:none}
+nav{margin-bottom:20px;text-align:right}
+.status{font-weight:bold}
+.success{color:green;margin-top:10px}
+@media(max-width:600px){
+  header{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>📚 Biblioteca Escolar</h1>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="loginArea" class="card">
+<h2>🔐 Login</h2>
+
+<button onclick="googleLogin()">Entrar com Google</button>
+
+<h3>Login do Aluno</h3>
+<input type="text" id="alunoNome" placeholder="Digite seu nome">
+<button onclick="loginAluno()">Entrar como Aluno</button>
+
+<h3>Login do Administrador</h3>
+<input type="text" id="adminUser" placeholder="Usuário">
+<input type="password" id="adminPass" placeholder="Senha">
+<button onclick="loginAdmin()">Entrar como Admin</button>
+
+<p id="loginMsg" style="color:red;margin-top:10px;"></p>
+</div>
+
+<!-- AREA ALUNO -->
+<div id="alunoArea" class="hidden">
+<nav><button onclick="logout()">Sair</button></nav>
+
+<div class="card">
+<h2>📖 Livro Disponível</h2>
+<p><strong>Dom Casmurro</strong></p>
+<p>Autor: Machado de Assis</p>
+<p>Categoria: Literatura Brasileira</p>
+
+<h3>Alugar Livro</h3>
+<input type="date" id="dataRetirada">
+<input type="time" id="horaRetirada">
+<button onclick="alugarLivro()">Alugar Livro</button>
+<p id="msgAluguel" class="success"></p>
+</div>
+
+<div class="card">
+<h2>📚 Meus Livros Alugados</h2>
+<table width="100%" border="1" cellpadding="5">
+<thead>
+<tr>
+<th>Livro</th>
+<th>Data</th>
+<th>Horário</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="tabelaAluno"></tbody>
+</table>
+</div>
+</div>
+
+<!-- AREA ADMIN -->
+<div id="adminArea" class="hidden">
+<nav><button onclick="logout()">Sair</button></nav>
+
+<div class="card">
+<h2>👑 Painel do Administrador</h2>
+<table width="100%" border="1" cellpadding="5">
+<thead>
+<tr>
+<th>Aluno</th>
+<th>Livro</th>
+<th>Data</th>
+<th>Horário</th>
+<th>Status</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody id="tabelaAdmin"></tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<script>
+let usuarioAtual = "";
+let tipoUsuario = "";
+let alugueis = [];
+
+function googleLogin(){
+    usuarioAtual = "Usuário Google";
+    tipoUsuario = "aluno";
+    mostrarAluno();
+}
+
+function loginAluno(){
+    let nome = document.getElementById("alunoNome").value;
+    if(nome === ""){
+        document.getElementById("loginMsg").innerText = "Digite seu nome.";
+        return;
+    }
+    usuarioAtual = nome;
+    tipoUsuario = "aluno";
+    mostrarAluno();
+}
+
+function loginAdmin(){
+    let user = document.getElementById("adminUser").value;
+    let pass = document.getElementById("adminPass").value;
+
+    if(user === "1212" && pass === "1212"){
+        tipoUsuario = "admin";
+        mostrarAdmin();
+    } else {
+        document.getElementById("loginMsg").innerText = "Usuário ou senha incorretos.";
+    }
+}
+
+function mostrarAluno(){
+    document.getElementById("loginArea").classList.add("hidden");
+    document.getElementById("alunoArea").classList.remove("hidden");
+    atualizarTabelas();
+}
+
+function mostrarAdmin(){
+    document.getElementById("loginArea").classList.add("hidden");
+    document.getElementById("adminArea").classList.remove("hidden");
+    atualizarTabelas();
+}
+
+function logout(){
+    location.reload();
+}
+
+function alugarLivro(){
+    let data = document.getElementById("dataRetirada").value;
+    let hora = document.getElementById("horaRetirada").value;
+
+    if(data === "" || hora === ""){
+        alert("Selecione data e horário.");
+        return;
+    }
+
+    alugueis.push({
+        aluno: usuarioAtual,
+        livro: "Dom Casmurro",
+        data: data,
+        hora: hora,
+        status: "Aguardando retirada"
+    });
+
+    document.getElementById("msgAluguel").innerText = "Livro alugado com sucesso!";
+    atualizarTabelas();
+}
+
+function atualizarTabelas(){
+    let tabelaAluno = document.getElementById("tabelaAluno");
+    let tabelaAdmin = document.getElementById("tabelaAdmin");
+
+    if(tabelaAluno) tabelaAluno.innerHTML = "";
+    if(tabelaAdmin) tabelaAdmin.innerHTML = "";
+
+    alugueis.forEach((a,index)=>{
+        if(tipoUsuario==="aluno" && a.aluno===usuarioAtual){
+            tabelaAluno.innerHTML += `
+            <tr>
+            <td>${a.livro}</td>
+            <td>${a.data}</td>
+            <td>${a.hora}</td>
+            <td class="status">${a.status}</td>
+            </tr>`;
+        }
+
+        if(tabelaAdmin){
+            tabelaAdmin.innerHTML += `
+            <tr>
+            <td>${a.aluno}</td>
+            <td>${a.livro}</td>
+            <td>${a.data}</td>
+            <td>${a.hora}</td>
+            <td>${a.status}</td>
+            <td>
+            <button onclick="alterarStatus(${index})">Alterar</button>
+            </td>
+            </tr>`;
+        }
+    });
+}
+
+function alterarStatus(index){
+    if(alugueis[index].status === "Aguardando retirada"){
+        alugueis[index].status = "Retirado";
+    } else {
+        alugueis[index].status = "Devolvido";
+    }
+    atualizarTabelas();
+}
+</script>
+
+</body>
+</html>
